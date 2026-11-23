@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { TriangleAlert } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { resolveDemoMode } from '@/lib/hooks/use-demo-mode';
 import { LogoMark } from '@/components/brand/logo';
 import { CenteredSpinner } from '@/components/shared/spinner';
 import { Button } from '@/components/ui/button';
@@ -47,7 +48,9 @@ export default function DemoPage() {
           throw new Error(sessionError.message);
         }
 
-        // Redirect to dashboard
+        // Know it is the demo before any page asks: otherwise a quick click on a simulated button
+        // (AI generate, Optimize) took the real path while the check was still on its way, and the server refused it.
+        await resolveDemoMode();
         router.push('/dashboard/projects');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Demo sign-in failed');

@@ -3,11 +3,21 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
-// Resolved once per page load and shared across components.
+// Resolved once per sign-in and shared across components.
 let cached: boolean | null = null;
 let inflight: Promise<boolean> | null = null;
+let listening = false;
 
 export async function resolveDemoMode(): Promise<boolean> {
+  if (!listening) {
+    listening = true;
+    // The answer belongs to whoever is signed in. A demo visitor who signs up from the banner stays in the
+    // same page session, and used to keep the demo's answer, so their real account behaved like the demo.
+    // ponytail: a check still in flight at sign-out can write the old answer back; add a sign-in counter if that shows up.
+    createClient().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') cached = null;
+    });
+  }
   if (cached !== null) return cached;
   if (inflight) return inflight;
   inflight = (async () => {

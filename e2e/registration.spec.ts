@@ -245,3 +245,42 @@ test('Optimize in the read-only demo says nothing changed instead of claiming an
   await expect(page.getByText('Demo is read-only')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Test case optimized')).toHaveCount(0);
 });
+
+test('a quick click on Generate in the demo still runs the demo, even when the demo check is slow', async ({ page }) => {
+  // Production: the demo check takes two Sydney round trips, so a visitor who clicked Generate at once
+  // went down the real path and the server refused it ("Demo mode is read-only"), every time.
+  await page.route('**/rest/v1/profiles*', async (route) => {
+    await new Promise((r) => setTimeout(r, 3000));
+    await route.continue();
+  });
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
+  await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
+  await page.getByRole('button', { name: 'AI generate' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Generate drafts' }).click();
+  await expect(page.getByRole('dialog').getByText(/drafts were not saved/)).toBeVisible({ timeout: 15_000 });
+});
+
+test('signing up from the demo banner gives a real account, not the demo', async ({ page }) => {
+  // The demo check was cached for the whole page session, so it outlived the sign-out.
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
+  await expect(page.getByText(/read-only sandbox/)).toBeVisible();
+  await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
+  await expect(page.getByRole('button', { name: 'AI generate' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign up for full access' }).click();
+  await expect(page.getByRole('button', { name: 'Sign up' })).toBeVisible();
+  await page.locator('input[type="email"]').fill(`e2e-demo-${Date.now()}@qaforge.dev`);
+  await page.locator('input[type="password"]').fill('Sturdy-Pass-123!');
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/projects/);
+  await page.getByRole('button', { name: 'New project' }).first().click();
+  await page.getByLabel('Name').fill('After the demo');
+  await page.getByRole('dialog').getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('link', { name: /After the demo/ }).last().click();
+  await expect(page).toHaveURL(/\/dashboard\/projects\/[0-9a-f-]{36}$/);
+  await page.getByRole('button', { name: 'AI generate' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Generate drafts' }).click();
+  await expect(page.getByText(/Nothing is saved yet/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Demo preview')).toHaveCount(0);
+});
