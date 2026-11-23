@@ -2,6 +2,9 @@ import { ApiKeyProvider, TestRunMode, BugSeverity, BugStatus } from './enums.js'
 import { Profile, ApiKey } from './database.js';
 import type { TestCaseStep } from './steps.js';
 
+/** What the API's demoGuard answers to a write from the read-only demo; the web shows it as a notice, not a failure. */
+export const DEMO_READ_ONLY_MESSAGE = 'Demo mode is read-only. Sign up for a free account to create and modify data.';
+
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
 export interface LoginRequest {

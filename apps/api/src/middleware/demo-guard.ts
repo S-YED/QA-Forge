@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import { DEMO_READ_ONLY_MESSAGE } from '@qaforge/shared-types';
 import { AppError } from './error-handler.js';
 
 /**
@@ -29,10 +30,6 @@ export function demoGuard(
 
   // Block mutating requests for demo users
   next(
-    new AppError(
-      'FORBIDDEN',
-      403,
-      'Demo mode is read-only. Sign up for a free account to create and modify data.',
-    ),
+    new AppError('FORBIDDEN', 403, DEMO_READ_ONLY_MESSAGE),
   );
 }

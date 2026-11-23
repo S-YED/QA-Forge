@@ -284,3 +284,15 @@ test('signing up from the demo banner gives a real account, not the demo', async
   await expect(page.getByText(/Nothing is saved yet/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Demo preview')).toHaveCount(0);
 });
+
+test('a write the server refuses in the demo says it is read-only, not that it failed', async ({ page }) => {
+  // Duplicate, Move, Delete and the other writes reach demoGuard, whose answer used to show as a red "Could not ..." error.
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
+  await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
+  await page.getByRole('button', { name: /^Checkout & Payment/ }).click();
+  await page.getByRole('button', { name: /^More actions for / }).first().click();
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+  await expect(page.getByText('Demo is read-only')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Could not duplicate the test case')).toHaveCount(0);
+});
