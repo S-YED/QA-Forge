@@ -216,3 +216,19 @@ test('"Create free account" opens the sign-up form', async ({ page }) => {
   await expect(page.getByText('Create your QA Forge account')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign up' })).toBeVisible();
 });
+
+test('AI generate in the read-only demo never claims it saved anything', async ({ page }) => {
+  // Found with the diagnosing-bugs loop: the demo said "Saved 6 test cases" while sending no request and saving nothing.
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
+  await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
+  const suitesTab = page.getByRole('tab', { name: /Suites/ });
+  const before = await suitesTab.innerText();
+  await page.getByRole('button', { name: 'AI generate' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Generate drafts' }).click();
+  await expect(sheet.getByText(/drafts were not saved/)).toBeVisible({ timeout: 15_000 });
+  await expect(sheet.getByText('Test cases saved')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: /Suites/ })).toHaveText(before);
+});
