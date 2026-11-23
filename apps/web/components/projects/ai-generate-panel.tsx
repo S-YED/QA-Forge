@@ -388,8 +388,8 @@ export function AIGeneratePanel({
               </div>
               {result.demo ? (
                 <p className="mt-1.5 text-sm text-foreground">
-                  The read-only demo simulates generation: {result.count} example drafts for “{result.suiteName}” were
-                  not saved. Sign up to generate and save real tests.
+                  The read-only demo simulates generation: {result.count} example drafts were not saved to
+                  “{result.suiteName}”. Sign up to generate and save real tests.
                 </p>
               ) : (
                 <p className="mt-1.5 text-sm text-foreground">

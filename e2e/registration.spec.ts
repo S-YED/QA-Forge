@@ -223,7 +223,9 @@ test('AI generate in the read-only demo never claims it saved anything', async (
   await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
   await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
   const suitesTab = page.getByRole('tab', { name: /Suites/ });
-  const before = await suitesTab.innerText();
+  // textContent, which toHaveText compares; innerText puts a line break before the count.
+  await expect(suitesTab).toHaveText(/Suites\s*\d+/);
+  const before = (await suitesTab.textContent()) ?? '';
   await page.getByRole('button', { name: 'AI generate' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Generate drafts' }).click();
