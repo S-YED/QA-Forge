@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Sparkles, CircleCheck, Circle, TriangleAlert, ArrowRight, Trash2, FlaskConical } from 'lucide-react';
 import { apiClient } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
-import { useDemoMode } from '@/lib/hooks/use-demo-mode';
+import { useDemoMode, leaveDemoForSignUp } from '@/lib/hooks/use-demo-mode';
+import { useRouter } from 'next/navigation';
 import type { GeneratedTestCase, TestSuite } from '@qaforge/shared-types';
 import { DraftSteps } from '@/components/projects/draft-steps';
 import {
@@ -56,6 +57,8 @@ export function AIGeneratePanel({
   onGenerated,
 }: AIGeneratePanelProps) {
   const isDemo = useDemoMode();
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [suiteId, setSuiteId] = useState('');
   const [newSuiteName, setNewSuiteName] = useState('');
@@ -390,6 +393,17 @@ export function AIGeneratePanel({
                 The read-only demo simulates generation: {result.count} example drafts were not saved to
                 “{result.suiteName}”. Sign up to generate and save real tests.
               </p>
+              <Button
+                className="mt-4 w-full"
+                disabled={leaving}
+                onClick={() => {
+                  setLeaving(true);
+                  void leaveDemoForSignUp((href) => router.push(href));
+                }}
+              >
+                {leaving ? 'Opening sign-up…' : 'Sign up to save real tests'}
+                <ArrowRight />
+              </Button>
             </div>
           )}
 

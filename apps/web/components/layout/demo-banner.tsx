@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FlaskConical, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { leaveDemoForSignUp } from '@/lib/hooks/use-demo-mode';
 
 /**
  * Persistent demo-mode banner shown atop every dashboard page.
@@ -14,11 +15,9 @@ export function DemoBanner() {
   const [leaving, setLeaving] = useState(false);
   const router = useRouter();
 
-  // Leave the shared demo account first, or the sign-up page would still be signed in as demo.
   const signUp = async () => {
     setLeaving(true);
-    await createClient().auth.signOut();
-    router.push('/login?view=sign_up');
+    await leaveDemoForSignUp((href) => router.push(href));
   };
 
   useEffect(() => {

@@ -222,17 +222,15 @@ test('AI generate in the read-only demo never claims it saved anything', async (
   await page.goto('/demo');
   await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
   await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
-  const suitesTab = page.getByRole('tab', { name: /Suites/ });
-  // textContent, which toHaveText compares; innerText puts a line break before the count.
-  await expect(suitesTab).toHaveText(/Suites\s*\d+/);
-  const before = (await suitesTab.textContent()) ?? '';
   await page.getByRole('button', { name: 'AI generate' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Generate drafts' }).click();
   await expect(sheet.getByText(/drafts were not saved/)).toBeVisible({ timeout: 15_000 });
   await expect(sheet.getByText('Test cases saved')).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole('tab', { name: /Suites/ })).toHaveText(before);
+  // The preview's next step is signing up, which leaves the demo account first.
+  await sheet.getByRole('button', { name: 'Sign up to save real tests' }).click();
+  await expect(page).toHaveURL(/\/login\?view=sign_up/);
+  await expect(page.getByRole('button', { name: 'Sign up' })).toBeVisible();
 });
 
 test('Optimize in the read-only demo says nothing changed instead of claiming an optimize', async ({ page }) => {

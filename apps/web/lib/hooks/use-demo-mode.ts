@@ -47,6 +47,12 @@ export async function resolveDemoMode(): Promise<boolean> {
   return inflight;
 }
 
+/** Leave the shared demo account first, or the sign-up page would still be signed in as demo. */
+export async function leaveDemoForSignUp(push: (href: string) => void): Promise<void> {
+  await createClient().auth.signOut();
+  push('/login?view=sign_up');
+}
+
 /** Returns true when signed in as the read-only demo account. */
 export function useDemoMode(): boolean {
   const [isDemo, setIsDemo] = useState<boolean>(cached ?? false);
