@@ -64,7 +64,7 @@ export function AIGeneratePanel({
   const [stageIndex, setStageIndex] = useState(-1);
   // Seconds since a real generation started: honest progress instead of invented stages.
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<{ count: number; suiteName: string; timeMs: number; localDemo?: boolean } | null>(
+  const [result, setResult] = useState<{ count: number; suiteName: string; timeMs: number; localDemo?: boolean; demo?: boolean } | null>(
     null,
   );
   const [error, setError] = useState('');
@@ -112,7 +112,8 @@ export function AIGeneratePanel({
           setStageIndex(i);
           await sleep(620 + i * 180);
         }
-        setResult({ count: 6, suiteName: targetSuiteName(), timeMs: 4230 });
+        // Nothing is saved in the read-only demo, so the result must not say it was (it used to say "Saved 6 test cases").
+        setResult({ count: 6, suiteName: targetSuiteName(), timeMs: 0, demo: true });
       } finally {
         setGenerating(false);
         setStageIndex(-1);
@@ -383,21 +384,30 @@ export function AIGeneratePanel({
             <div className="rounded-lg border border-success/30 bg-success/8 p-4">
               <div className="flex items-center gap-2">
                 <CircleCheck className="size-4 text-success" />
-                <span className="text-sm font-semibold text-success">Test cases saved</span>
+                <span className="text-sm font-semibold text-success">{result.demo ? 'Demo preview' : 'Test cases saved'}</span>
               </div>
-              <p className="mt-1.5 text-sm text-foreground">
-                Saved <strong className="font-semibold">{result.count} test cases</strong> in “
-                {result.suiteName}”.
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              {result.demo ? (
+                <p className="mt-1.5 text-sm text-foreground">
+                  The read-only demo simulates generation: {result.count} example drafts for “{result.suiteName}” were
+                  not saved. Sign up to generate and save real tests.
+                </p>
+              ) : (
+                <p className="mt-1.5 text-sm text-foreground">
+                  Saved <strong className="font-semibold">{result.count} test cases</strong> in “
+                  {result.suiteName}”.
+                </p>
+              )}
+              {!result.demo && (<p className="mt-0.5 text-xs text-muted-foreground">
                 {result.localDemo
                   ? 'Local demo, not AI: fixed example tests for the bundled demo shop. Add an API key in Settings for real generation.'
                   : `Generated in ${(result.timeMs / 1000).toFixed(1)}s, reviewed before saving.`}
-              </p>
-              <Button className="mt-4 w-full" onClick={onGenerated}>
-                View test cases
-                <ArrowRight />
-              </Button>
+              </p>)}
+              {!result.demo && (
+                <Button className="mt-4 w-full" onClick={onGenerated}>
+                  View test cases
+                  <ArrowRight />
+                </Button>
+              )}
             </div>
           )}
         </div>
