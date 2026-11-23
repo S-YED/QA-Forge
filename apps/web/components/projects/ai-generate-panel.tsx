@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Sparkles, CircleCheck, Circle, TriangleAlert, ArrowRight, Trash2 } from 'lucide-react';
+import { Sparkles, CircleCheck, Circle, TriangleAlert, ArrowRight, Trash2, FlaskConical } from 'lucide-react';
 import { apiClient } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { useDemoMode } from '@/lib/hooks/use-demo-mode';
@@ -64,7 +64,7 @@ export function AIGeneratePanel({
   const [stageIndex, setStageIndex] = useState(-1);
   // Seconds since a real generation started: honest progress instead of invented stages.
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<{ count: number; suiteName: string; timeMs: number; localDemo?: boolean; demo?: boolean } | null>(
+  const [result, setResult] = useState<{ count: number; suiteName: string; timeMs: number; localDemo?: boolean } | null>(
     null,
   );
   const [error, setError] = useState('');
@@ -112,8 +112,8 @@ export function AIGeneratePanel({
           setStageIndex(i);
           await sleep(620 + i * 180);
         }
-        // Nothing is saved in the read-only demo, so the result must not say it was (it used to say "Saved 6 test cases").
-        setResult({ count: 6, suiteName: targetSuiteName(), timeMs: 0, demo: true });
+        // Nothing is saved in the read-only demo, so its result block must not say it was (it used to say "Saved 6 test cases").
+        setResult({ count: 6, suiteName: targetSuiteName(), timeMs: 0 }); // ponytail: the demo block shows no timing
       } finally {
         setGenerating(false);
         setStageIndex(-1);
@@ -379,35 +379,40 @@ export function AIGeneratePanel({
             </div>
           )}
 
+          {/* Demo: nothing is saved, so say that, in the demo banner's info style rather than success green */}
+          {result && !generating && isDemo && (
+            <div className="rounded-lg border border-info/30 bg-info/10 p-4">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="size-4 text-info" />
+                <span className="text-sm font-semibold text-info">Demo preview</span>
+              </div>
+              <p className="mt-1.5 text-sm text-foreground">
+                The read-only demo simulates generation: {result.count} example drafts were not saved to
+                “{result.suiteName}”. Sign up to generate and save real tests.
+              </p>
+            </div>
+          )}
+
           {/* Saved */}
-          {result && !generating && (
+          {result && !generating && !isDemo && (
             <div className="rounded-lg border border-success/30 bg-success/8 p-4">
               <div className="flex items-center gap-2">
                 <CircleCheck className="size-4 text-success" />
-                <span className="text-sm font-semibold text-success">{result.demo ? 'Demo preview' : 'Test cases saved'}</span>
+                <span className="text-sm font-semibold text-success">Test cases saved</span>
               </div>
-              {result.demo ? (
-                <p className="mt-1.5 text-sm text-foreground">
-                  The read-only demo simulates generation: {result.count} example drafts were not saved to
-                  “{result.suiteName}”. Sign up to generate and save real tests.
-                </p>
-              ) : (
-                <p className="mt-1.5 text-sm text-foreground">
-                  Saved <strong className="font-semibold">{result.count} test cases</strong> in “
-                  {result.suiteName}”.
-                </p>
-              )}
-              {!result.demo && (<p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-sm text-foreground">
+                Saved <strong className="font-semibold">{result.count} test cases</strong> in “
+                {result.suiteName}”.
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {result.localDemo
                   ? 'Local demo, not AI: fixed example tests for the bundled demo shop. Add an API key in Settings for real generation.'
                   : `Generated in ${(result.timeMs / 1000).toFixed(1)}s, reviewed before saving.`}
-              </p>)}
-              {!result.demo && (
-                <Button className="mt-4 w-full" onClick={onGenerated}>
-                  View test cases
-                  <ArrowRight />
-                </Button>
-              )}
+              </p>
+              <Button className="mt-4 w-full" onClick={onGenerated}>
+                View test cases
+                <ArrowRight />
+              </Button>
             </div>
           )}
         </div>
