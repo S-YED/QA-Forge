@@ -234,3 +234,14 @@ test('AI generate in the read-only demo never claims it saved anything', async (
   await page.reload();
   await expect(page.getByRole('tab', { name: /Suites/ })).toHaveText(before);
 });
+
+test('Optimize in the read-only demo says nothing changed instead of claiming an optimize', async ({ page }) => {
+  // Same bug as AI generate: the demo toasted "Test case optimized" and badged the case, saving nothing.
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/projects$/, { timeout: 30_000 });
+  await page.getByRole('link', { name: /E-Commerce Platform/ }).first().click();
+  await page.getByRole('button', { name: /^Checkout & Payment/ }).click();
+  await page.getByRole('button', { name: 'Optimize' }).first().click();
+  await expect(page.getByText('Demo is read-only')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Test case optimized')).toHaveCount(0);
+});

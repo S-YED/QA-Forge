@@ -53,8 +53,6 @@ interface SuiteDetailResponse {
   test_cases: TestCase[];
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 /** G4: what "Run suite" will run, counted before starting; a parent's run includes its sub-suites. */
 function runSuiteTitle(own: number, inSubSuites: number, subSuites: number): string {
   if (own + inSubSuites === 0) return 'Add a test case first';
@@ -246,22 +244,10 @@ export function TestSuitesTab({ projectId, suites, lastResults, baseUrl, onRefre
   const handleOptimizeTestCase = async (caseId: string, suiteId: string) => {
     setOptimizingCaseId(caseId);
 
-    // Demo is read-only: simulate the optimize pass with visible feedback.
+    // Demo is read-only: say so, like every other demo write. It used to toast "Test case optimized"
+    // and badge the case while saving nothing, so a reload undid the claimed change.
     if (isDemo) {
-      await sleep(1500);
-      setSuiteDetail((prev) =>
-        prev
-          ? {
-              ...prev,
-              test_cases: prev.test_cases.map((tc) =>
-                tc.id === caseId ? { ...tc, is_ai_generated: true } : tc,
-              ),
-            }
-          : prev,
-      );
-      toast.success('Test case optimized', {
-        description: 'Instructions and selectors refined into structured steps.',
-      });
+      toast.info('Demo is read-only', { description: 'Sign up to optimize test cases with AI in your own projects.' });
       setOptimizingCaseId(null);
       return;
     }
