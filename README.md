@@ -236,6 +236,14 @@ Version 1.0. What is in, and what is not yet:
 - Known limits are listed honestly in [`artifacts/KNOWN_ISSUES.md`](artifacts/KNOWN_ISSUES.md); what changed is in
   [`artifacts/RELEASE_NOTES.md`](artifacts/RELEASE_NOTES.md).
 
+## What I'd do next
+
+- **Pass the stranger run.** Someone who has never seen this repo gets it running from this README alone, in about 15 minutes.
+- **Firefox and WebKit.** Runs are Chromium only today.
+- **Slack notices on.** They are built and tested; they go live once a real message has reached a real Slack channel.
+- **Faster signed-in pages.** Put the API and the database in one region (signed-in calls take about 0.4 to 0.75 s today).
+- **Sign-up email without the hourly cap.** Move auth email to custom SMTP.
+
 ## Contributing
 
 Issues and pull requests are welcome. `pnpm bootstrap` gives you a working stack; please run `pnpm type-check`,
